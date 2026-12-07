@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Compass, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useCities, usePlaces } from '../hooks/useExploreQueries';
 import { useDebounce } from '../../../hooks/useDebounce';
 import {
@@ -21,6 +21,13 @@ import type { ExploreFilters } from '../types';
 
 export function PlacesPage() {
   const [params, setParams] = useSearchParams();
+  const [showStickySearch, setShowStickySearch] = useState(false);
+  useEffect(() => {
+    const updateStickySearch = () => setShowStickySearch(window.scrollY > 260);
+    updateStickySearch();
+    window.addEventListener('scroll', updateStickySearch, { passive: true });
+    return () => window.removeEventListener('scroll', updateStickySearch);
+  }, []);
   const filters = parseFilters(params);
   const keyword = useDebounce(filters.search, 350);
   const criteria = { ...filters, search: keyword };
@@ -41,6 +48,45 @@ export function PlacesPage() {
   const busy = query.isPending || keyword !== filters.search;
   return (
     <ExploreFrame>
+      {showStickySearch && (
+        <form
+          className="explore-sticky-search"
+          onSubmit={(event) => event.preventDefault()}
+          aria-label="Tìm kiếm nhanh"
+        >
+          <label>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={params.get('search') ?? ''}
+              onChange={(e) => change({ search: e.target.value }, true)}
+              placeholder="Bạn muốn đi đâu?"
+              aria-label="Tên địa điểm"
+            />
+          </label>
+          <label>
+            <MapPin size={17} aria-hidden="true" />
+            <select value={filters.city} onChange={(e) => change({ city: e.target.value })} aria-label="Thành phố">
+              <option value="">Tất cả thành phố</option>
+              {cities.data?.map((c) => (
+                <option value={c._id} key={c._id}>{c.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <Compass size={17} aria-hidden="true" />
+            <select value={filters.type} onChange={(e) => change({ type: e.target.value as ExploreFilters['type'] })} aria-label="Loại địa điểm">
+              <option value="all">Tất cả loại hình</option>
+              {PLACE_KINDS.map((type) => (
+                <option key={type} value={type}>{KIND_LABELS[type]}</option>
+              ))}
+            </select>
+          </label>
+          <button className="explore-button" type="submit">
+            <Search size={17} aria-hidden="true" /> Tìm kiếm
+          </button>
+        </form>
+      )}
       <div className="explore-container">
         <nav className="explore-breadcrumb" aria-label="Đường dẫn">
           <Link to="/">Trang chủ</Link>
