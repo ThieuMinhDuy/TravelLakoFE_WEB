@@ -200,7 +200,7 @@ export function PlacesPage() {
                 Giá thấp nhất phải nhỏ hơn hoặc bằng giá cao nhất.
               </p>
             )}
-            {filters.type === 'hotel' && (
+            {(filters.type === 'hotel' || filters.type === 'all') && (
               <label>
                 Hạng sao khách sạn
                 <select
@@ -217,7 +217,7 @@ export function PlacesPage() {
                 </select>
               </label>
             )}
-            {filters.type === 'restaurant' && (
+            {(filters.type === 'restaurant' || filters.type === 'all') && (
               <label>
                 Loại ẩm thực
                 <input
@@ -244,11 +244,44 @@ export function PlacesPage() {
                   </>
                 )}
               </p>
-              <span>
-                {filters.type === 'all'
-                  ? 'Tất cả trải nghiệm'
-                  : KIND_LABELS[filters.type]}
-              </span>
+              <div className="explore-results-controls">
+                <label>
+                  <span>Sắp xếp</span>
+                  <select
+                    aria-label="Sắp xếp địa điểm"
+                    value={filters.sort}
+                    onChange={(e) => change({ sort: e.target.value as ExploreFilters['sort'] })}
+                  >
+                    {(query.data?.availableSorts ?? [
+                      { value: 'recommended', label: 'Đề xuất' },
+                      { value: 'rating_desc', label: 'Đánh giá cao' },
+                      { value: 'reviews_desc', label: 'Nhiều đánh giá' },
+                      ...(filters.type === 'all' ? [] : [
+                        { value: 'price_asc', label: 'Giá thấp đến cao' },
+                        { value: 'price_desc', label: 'Giá cao đến thấp' },
+                      ]),
+                    ]).map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Đánh giá từ</span>
+                  <select
+                    aria-label="Điểm đánh giá tối thiểu"
+                    value={filters.minRating}
+                    onChange={(e) => change({ minRating: e.target.value })}
+                  >
+                    <option value="">Tất cả</option>
+                    <option value="3">3.0 sao</option>
+                    <option value="4">4.0 sao</option>
+                    <option value="4.5">4.5 sao</option>
+                  </select>
+                </label>
+                <span>
+                  {filters.type === 'all' ? 'Tất cả trải nghiệm' : KIND_LABELS[filters.type]}
+                </span>
+              </div>
             </div>
             {invalidRange ? (
               <Status
