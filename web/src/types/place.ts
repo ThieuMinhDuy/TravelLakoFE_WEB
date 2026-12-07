@@ -45,6 +45,20 @@ export interface PlaceListResponse<T = PlaceUnion> {
   places: T[];
 }
 
+export interface PaginatedPlaceListResponse<T = PlaceUnion> extends PlaceListResponse<T> {
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+/** GET /api/places/all — bản ghi tổng hợp có kind và city có thể null */
+export type AllPlace = Omit<PlaceUnion, 'city'> & {
+  city: string | City | null;
+  kind: PlaceType;
+};
+
 /** GET /api/places/search — mỗi loại tối đa 5 (không có từ khóa) hoặc 10 kết quả */
 export interface GlobalSearchResponse {
   attractions: Attraction[];
