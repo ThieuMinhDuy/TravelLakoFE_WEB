@@ -1,5 +1,11 @@
 import { apiClient } from './apiClient';
-import type { GlobalSearchResponse, PlaceType, PlaceUnion, PlaceListResponse } from '../types/place';
+import type {
+  AllPlace,
+  GlobalSearchResponse,
+  PaginatedPlaceListResponse,
+  PlaceType,
+  PlaceUnion,
+} from '../types/place';
 
 export interface PlaceListParams {
   city?: string;
@@ -10,11 +16,16 @@ export interface PlaceListParams {
   maxPrice?: string;
   minFee?: string;
   maxFee?: string;
+  page?: number;
+  limit?: number;
 }
 
 export const placeService = {
   getPlaces: async (type: PlaceType, params: PlaceListParams = {}, signal?: AbortSignal) =>
-    (await apiClient.get<PlaceListResponse | PlaceUnion[]>(`/places/${type}`, { params, signal })).data,
+    (await apiClient.get<PaginatedPlaceListResponse<PlaceUnion>>(`/places/${type}`, { params, signal })).data,
+
+  getAllPlaces: async (params: PlaceListParams = {}, signal?: AbortSignal) =>
+    (await apiClient.get<PaginatedPlaceListResponse<AllPlace>>('/places/all', { params, signal })).data,
 
   getPlace: async (type: PlaceType, id: string, signal?: AbortSignal) =>
     (await apiClient.get<PlaceUnion | { place: PlaceUnion }>(`/places/${type}/${encodeURIComponent(id)}`, { signal })).data,

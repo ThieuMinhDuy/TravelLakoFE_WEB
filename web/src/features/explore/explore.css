@@ -250,11 +250,11 @@
   font-size: 11px;
 }
 .explore-hero-copy h1 {
-  /* Caveat không có bộ dấu tiếng Việt (ậ, ở, ắ bị rơi sang font khác) → dùng Dancing Script */
-  font-family: var(--font-script);
-  font-size: clamp(43px, 6vw, 76px);
-  line-height: 1.25;
-  font-weight: 700;
+  font-family: var(--font-display, 'Plus Jakarta Sans', 'Open Sans', sans-serif);
+  font-size: clamp(34px, 4.6vw, 58px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 .explore-hero-copy > p:last-child {
   margin-top: 18px;
@@ -1062,6 +1062,12 @@
   margin-top: -8px;
   font-size: 14px;
   padding: 15px;
+}
+.explore-review-counter {
+  align-self: flex-end;
+  margin-top: -11px;
+  color: #8a8d91;
+  font-size: 12px;
 }
 .explore-star-picker {
   display: flex;

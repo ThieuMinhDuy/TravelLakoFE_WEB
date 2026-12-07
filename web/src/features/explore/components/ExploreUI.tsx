@@ -205,7 +205,6 @@ export function Pagination({
   totalPages: number;
   onChange: (page: number) => void;
 }) {
-  if (totalPages <= 1) return null;
   const pages = Array.from(
     { length: Math.min(5, totalPages) },
     (_, i) => Math.max(1, Math.min(page - 2, totalPages - 4)) + i,

@@ -34,6 +34,7 @@
 
   --font-sans: "Open Sans", system-ui, -apple-system, sans-serif;
   --font-heading: "Open Sans", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Open Sans", sans-serif;
   --font-script: "Dancing Script", cursive;
   --font-calendar: "Inter", "Poppins", sans-serif;
 }

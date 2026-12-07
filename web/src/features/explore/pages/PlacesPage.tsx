@@ -1,8 +1,8 @@
+import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useCities, usePlaces } from '../hooks/useExploreQueries';
 import { useDebounce } from '../../../hooks/useDebounce';
-import { usePagination } from '../hooks/usePagination';
 import {
   ExploreFrame,
   PageHeading,
@@ -30,9 +30,14 @@ export function PlacesPage() {
     Number(filters.minPrice) > Number(filters.maxPrice);
   const query = usePlaces(criteria, !invalidRange);
   const cities = useCities();
-  const pagination = usePagination(query.data ?? [], filters.page);
   const change = (patch: Partial<ExploreFilters>, replace = false) =>
     setParams((current) => updateFilters(current, patch), { replace });
+  useEffect(() => {
+    if (!query.isSuccess) return;
+    const lastPage = Math.max(1, query.data.totalPages);
+    if (filters.page > lastPage)
+      setParams((current) => updateFilters(current, { page: lastPage }), { replace: true });
+  }, [filters.page, query.data, query.isSuccess, setParams]);
   const busy = query.isPending || keyword !== filters.search;
   return (
     <ExploreFrame>
@@ -189,7 +194,7 @@ export function PlacesPage() {
                   'Kết quả tìm kiếm'
                 ) : (
                   <>
-                    <strong>{pagination.total}</strong> địa điểm phù hợp
+                    <strong>{query.data?.total ?? 0}</strong> địa điểm phù hợp
                   </>
                 )}
               </p>
@@ -212,12 +217,12 @@ export function PlacesPage() {
                 description={messageOf(query.error)}
                 retry={() => void query.refetch()}
               />
-            ) : pagination.total ? (
+            ) : query.data?.total ? (
               <>
-                <PlaceGrid loading={false} places={pagination.items} />
+                <PlaceGrid loading={false} places={query.data.places} />
                 <Pagination
-                  page={pagination.page}
-                  totalPages={pagination.totalPages}
+                  page={query.data.page}
+                  totalPages={query.data.totalPages}
                   onChange={(page) => change({ page })}
                 />
               </>

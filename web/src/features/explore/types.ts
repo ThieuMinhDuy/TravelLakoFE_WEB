@@ -1,7 +1,10 @@
 import type { PlaceType, PlaceUnion } from '../../types/place';
 import type { ReviewItemType } from '../../types/review';
 
-export type ExplorePlace = PlaceUnion & { kind: PlaceType };
+type WithExploreKind<T> = T extends PlaceUnion
+  ? Omit<T, 'city'> & { city: PlaceUnion['city'] | null; kind: PlaceType }
+  : never;
+export type ExplorePlace = WithExploreKind<PlaceUnion>;
 export interface ExploreFilters {
   type: PlaceType | 'all';
   search: string;
