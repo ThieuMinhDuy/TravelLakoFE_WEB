@@ -15,8 +15,15 @@ export function useCities() {
     select: (data) => readList<City>(data, 'cities'),
   });
 }
+export function useExploreHome(city = '', limit = 6) {
+  return useQuery({
+    queryKey: queryKeys.places.exploreHome(city, limit),
+    queryFn: ({ signal }) => exploreApi.home(city, limit, signal),
+    staleTime: 60_000,
+  });
+}
 export function usePlaces(filters: ExploreFilters, enabled = true, limit = 12) {
-  const { type, search, city, minPrice, maxPrice, stars, cuisineType, page } =
+  const { type, search, city, minPrice, maxPrice, stars, cuisineType, minRating, sort, page } =
     filters;
   const criteria = {
     type,
@@ -26,11 +33,13 @@ export function usePlaces(filters: ExploreFilters, enabled = true, limit = 12) {
     maxPrice,
     stars,
     cuisineType,
+    minRating,
+    sort,
     page,
     limit,
   };
   return useQuery({
-    queryKey: queryKeys.places.filtered(criteria),
+    queryKey: queryKeys.places.exploreList(criteria),
     queryFn: ({ signal }) => exploreApi.places(filters, limit, signal),
     staleTime: 60_000,
     enabled,
