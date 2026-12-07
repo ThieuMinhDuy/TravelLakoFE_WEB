@@ -15,8 +15,8 @@ export function useCities() {
     select: (data) => readList<City>(data, 'cities'),
   });
 }
-export function usePlaces(filters: ExploreFilters, enabled = true) {
-  const { type, search, city, minPrice, maxPrice, stars, cuisineType } =
+export function usePlaces(filters: ExploreFilters, enabled = true, limit = 12) {
+  const { type, search, city, minPrice, maxPrice, stars, cuisineType, page } =
     filters;
   const criteria = {
     type,
@@ -26,10 +26,12 @@ export function usePlaces(filters: ExploreFilters, enabled = true) {
     maxPrice,
     stars,
     cuisineType,
+    page,
+    limit,
   };
   return useQuery({
     queryKey: queryKeys.places.filtered(criteria),
-    queryFn: ({ signal }) => exploreApi.places(filters, signal),
+    queryFn: ({ signal }) => exploreApi.places(filters, limit, signal),
     staleTime: 60_000,
     enabled,
   });
