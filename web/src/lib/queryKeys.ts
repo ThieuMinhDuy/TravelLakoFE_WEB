@@ -33,6 +33,9 @@ export const queryKeys = {
     search: (keyword = '', cityId = '') => [...queryKeys.places.all, 'search', keyword, cityId] as const,
     filtered: (filters: object) => [...queryKeys.places.all, 'filtered', filters] as const,
     detail: (type: string, id: string) => [...queryKeys.places.all, 'detail', type, id] as const,
+    exploreHome: (city = '', limit = 6) => [...queryKeys.places.all, 'explore', 'home', city, limit] as const,
+    exploreList: (filters: object) => [...queryKeys.places.all, 'explore', 'list', filters] as const,
+    exploreDetail: (type: string, id: string) => [...queryKeys.places.all, 'explore', 'detail', type, id] as const,
   },
 
   /** Dữ liệu trang quản trị — tách riêng với key công khai vì API và quyền khác nhau */
