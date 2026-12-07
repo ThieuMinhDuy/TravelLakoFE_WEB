@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -51,6 +51,13 @@ export function ExploreHomePage() {
   const [keyword, setKeyword] = useState('');
   const [city, setCity] = useState('');
   const [kind, setKind] = useState('');
+  const [showStickySearch, setShowStickySearch] = useState(false);
+  useEffect(() => {
+    const updateStickySearch = () => setShowStickySearch(window.scrollY > 260);
+    updateStickySearch();
+    window.addEventListener('scroll', updateStickySearch, { passive: true });
+    return () => window.removeEventListener('scroll', updateStickySearch);
+  }, []);
   const search = (event: FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -61,6 +68,40 @@ export function ExploreHomePage() {
   };
   return (
     <ExploreFrame>
+      {showStickySearch && (
+        <form className="explore-sticky-search" onSubmit={search} aria-label="Tìm kiếm nhanh">
+          <label>
+            <Search size={18} aria-hidden="true" />
+            <input
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="Bạn muốn đi đâu?"
+              aria-label="Tên địa điểm"
+            />
+          </label>
+          <label>
+            <MapPin size={17} aria-hidden="true" />
+            <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Thành phố">
+              <option value="">Tất cả thành phố</option>
+              {cities.data?.map((c) => (
+                <option value={c._id} key={c._id}>{c.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <Compass size={17} aria-hidden="true" />
+            <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Loại địa điểm">
+              <option value="">Tất cả loại hình</option>
+              {categories.map((c) => (
+                <option key={c.kind} value={c.kind}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+          <button className="explore-button" type="submit">
+            <Search size={17} aria-hidden="true" /> Tìm kiếm
+          </button>
+        </form>
+      )}
       <section
         className="explore-hero"
         style={{
