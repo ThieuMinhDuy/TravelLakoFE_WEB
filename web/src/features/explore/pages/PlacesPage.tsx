@@ -234,10 +234,10 @@ export function PlacesPage() {
           <section className="explore-results" aria-label="Kết quả tìm kiếm">
             <div className="explore-results-bar">
               <p aria-live="polite">
-                {busy ? (
-                  'Đang tìm địa điểm…'
-                ) : query.isError || invalidRange ? (
+                {query.isError || invalidRange ? (
                   'Kết quả tìm kiếm'
+                ) : busy ? (
+                  'Đang tìm địa điểm…'
                 ) : (
                   <>
                     <strong>{query.data?.total ?? 0}</strong> địa điểm phù hợp
