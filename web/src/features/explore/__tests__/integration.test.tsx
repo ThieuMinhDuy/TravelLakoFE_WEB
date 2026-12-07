@@ -119,7 +119,9 @@ describe('Explore integration with main', () => {
     const client = makeClient();
     const affected = [queryKeys.reviews.forPlace('hotel', 'place-1'), queryKeys.places.detail('hotel', 'place-1'),
       queryKeys.places.filtered({ type: 'hotel' }), queryKeys.favorites.mine(), queryKeys.profile,
-      queryKeys.admin.reviewsAll(), queryKeys.admin.placesAll()];
+      queryKeys.admin.reviewsAll(), queryKeys.admin.placesAll(),
+      queryKeys.places.exploreHome('city-1'), queryKeys.places.exploreList({ type: 'hotel' }),
+      queryKeys.places.exploreDetail('hotel', 'place-1')];
     affected.forEach((key) => client.setQueryData(key, {}));
     const { result } = renderHook(() => useDeleteReview(), { wrapper: wrapper(client) });
     await act(async () => { await result.current.mutateAsync('review-1'); });
@@ -131,7 +133,9 @@ describe('Explore integration with main', () => {
     const client = makeClient();
     const affected = [queryKeys.cities.list(), queryKeys.cities.detail('city-1'),
       queryKeys.places.filtered({ city: 'city-1' }), queryKeys.places.detail('hotel', 'place-1'),
-      queryKeys.reviews.forPlace('hotel', 'place-1'), queryKeys.favorites.mine(), queryKeys.trips.mine()];
+      queryKeys.reviews.forPlace('hotel', 'place-1'), queryKeys.favorites.mine(), queryKeys.trips.mine(),
+      queryKeys.places.exploreHome('city-1'), queryKeys.places.exploreList({ city: 'city-1' }),
+      queryKeys.places.exploreDetail('hotel', 'place-1')];
     affected.forEach((key) => client.setQueryData(key, {}));
     await invalidateAdmin.afterCity(client);
     affected.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(true));

@@ -40,6 +40,12 @@ const city = {
   name: 'Hà Nội',
   coordinates: { lat: 21, lng: 105 },
 };
+const emptyPlacePage = {
+  total: 0, places: [], page: 1, limit: 12, totalPages: 0,
+  hasNextPage: false, hasPreviousPage: false, sort: 'recommended',
+  appliedFilters: {},
+  availableSorts: [{ value: 'recommended', label: 'Đề xuất' }],
+};
 function LocationInfo() {
   const location = useLocation();
   return (
@@ -78,13 +84,41 @@ beforeEach(() => {
     if (String(url).startsWith('/reviews/'))
       return { data: { total: 0, reviews: [] } };
     if (url === '/favorites') return { data: { total: 0, favorites: [] } };
-    return { data: { total: 0, places: [] } };
+    return { data: emptyPlacePage };
   });
   vi.mocked(apiClient.post).mockResolvedValue({ data: {} });
   vi.mocked(apiClient.delete).mockResolvedValue({ data: {} });
 });
 
 describe('Explore contract and state', () => {
+  it('resets price sorting on all and keeps sort and rating while paging', () => {
+    const params = new URLSearchParams('type=hotel&sort=price_asc&minRating=4.5&page=3');
+    expect(updateFilters(params, { type: 'all' }).has('sort')).toBe(false);
+    expect(updateFilters(params, { minRating: '4' }).has('page')).toBe(false);
+    expect(parseFilters(updateFilters(params, { page: 2 }))).toMatchObject({
+      sort: 'price_asc', minRating: '4.5', page: 2,
+    });
+    expect(parseFilters(new URLSearchParams('sort=price_desc&minRating=6'))).toMatchObject({
+      sort: 'recommended', minRating: '',
+    });
+  });
+  it('requests Explore pagination and preserves server totals and order', async () => {
+    const places = [
+      { _id: 'z', name: 'Z', kind: 'hotel', city },
+      { _id: 'a', name: 'A', kind: 'hotel', city },
+    ];
+    vi.mocked(apiClient.get).mockResolvedValue({ data: {
+      ...emptyPlacePage, places, total: 25, totalPages: 3, page: 2,
+      hasNextPage: true, hasPreviousPage: true, sort: 'price_asc',
+    } });
+    const filters = parseFilters(new URLSearchParams('type=hotel&sort=price_asc&minRating=4.5&minPrice=0&page=2'));
+    const response = await exploreApi.places(filters);
+    expect(apiClient.get).toHaveBeenCalledWith('/explore/places/hotel', expect.objectContaining({
+      params: expect.objectContaining({ page: 2, limit: 12, minPrice: '0', sort: 'price_asc', minRating: '4.5' }),
+    }));
+    expect(response.total).toBe(25);
+    expect(response.places.map((place) => place._id)).toEqual(['z', 'a']);
+  });
   it('debounces typing and cancels stale timers', () => {
     vi.useFakeTimers();
     const { result, rerender, unmount } = renderHook(
@@ -196,7 +230,7 @@ describe('Explore user interactions', () => {
   it('renders place names, prices and ratings from the API without inventing values', async () => {
     vi.mocked(apiClient.get).mockImplementation(async (url) => {
       if (url === '/cities') return { data: { cities: [city] } };
-      return { data: { places: [
+      return { data: { ...emptyPlacePage, total: 2, totalPages: 1, places: [
         { _id: 'hotel-1', name: 'Khách sạn kiểm thử', city, pricePerNight: 850000, stars: 4, rating: 4.6, numReviews: 12 },
         { _id: 'hotel-2', name: 'Nơi nghỉ chưa cập nhật giá', city },
       ] } };
