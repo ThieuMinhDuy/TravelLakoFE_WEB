@@ -5,6 +5,7 @@ import { OpenAuthLink } from '../../auth/components/OpenAuthLink';
 import { Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PlaceType } from '../../../types/place';
+import { REVIEW_COMMENT_MAX_LENGTH } from '../../../services/reviewService';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { ConfirmDialog } from '../../../components/compound/ConfirmDialog';
 import { exploreApi } from '../services/exploreApi';
@@ -54,6 +55,10 @@ export function ReviewSection({
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (comment.length > REVIEW_COMMENT_MAX_LENGTH) {
+      setFormError(`Nội dung đánh giá không được vượt quá ${REVIEW_COMMENT_MAX_LENGTH.toLocaleString('vi-VN')} ký tự.`);
+      return;
+    }
     if (
       !Number.isInteger(rating) ||
       rating < 1 ||
@@ -177,13 +182,17 @@ export function ReviewSection({
           <textarea
             id="explore-review-comment"
             required
-            maxLength={3000}
+            maxLength={REVIEW_COMMENT_MAX_LENGTH}
             rows={4}
             placeholder="Chia sẻ điều bạn thích và những lưu ý hữu ích…"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             disabled={create.isPending}
+            aria-describedby="explore-review-comment-count"
           />
+          <p id="explore-review-comment-count" className="explore-review-counter">
+            {comment.length.toLocaleString('vi-VN')} / {REVIEW_COMMENT_MAX_LENGTH.toLocaleString('vi-VN')} ký tự
+          </p>
           {formError && (
             <p className="explore-error" role="alert">
               {formError}

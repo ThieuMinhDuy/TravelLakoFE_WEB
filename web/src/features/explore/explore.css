@@ -1063,6 +1063,12 @@
   font-size: 14px;
   padding: 15px;
 }
+.explore-review-counter {
+  align-self: flex-end;
+  margin-top: -11px;
+  color: #8a8d91;
+  font-size: 12px;
+}
 .explore-star-picker {
   display: flex;
   gap: 6px;
