@@ -1,6 +1,6 @@
 # Module khám phá của WinLT
 
-Module dùng API thực tế của TravelLako và tham khảo hình thức Figma. Các file triển khai nằm trong `features/explore/`; ảnh minh họa nằm trong `assets/travel/`. Không thêm thư viện. Không chuyển hàng loạt file hoặc sửa các file barrel dùng chung.
+Module dùng API thực tế của TripMate và tham khảo hình thức Figma. Các file triển khai nằm trong `features/explore/`; ảnh minh họa nằm trong `assets/travel/`. Không thêm thư viện. Không chuyển hàng loạt file hoặc sửa các file barrel dùng chung.
 
 ## Tích hợp
 

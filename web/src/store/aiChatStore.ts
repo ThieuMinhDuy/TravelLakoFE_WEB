@@ -34,7 +34,7 @@ const DEFAULT_WELCOME_MESSAGES: ChatMessage[] = [
   {
     role: 'model',
     content:
-      'Xin chào! Tôi là Trợ lý du lịch ảo của TravelLako. Tôi có thể gợi ý địa điểm, thiết kế lịch trình hoặc tối ưu hóa thứ tự di chuyển cho bạn!',
+      'Xin chào! Tôi là Trợ lý du lịch ảo của TripMate. Tôi có thể gợi ý địa điểm, thiết kế lịch trình hoặc tối ưu hóa thứ tự di chuyển cho bạn!',
   },
 ];
 
