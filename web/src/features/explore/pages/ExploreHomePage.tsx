@@ -10,11 +10,12 @@ import {
   Utensils,
 } from 'lucide-react';
 import { travelImages } from '../../../assets/travel';
-import { useCities } from '../hooks/useExploreQueries';
+import { useCities, useExploreHome } from '../hooks/useExploreQueries';
 import {
   CardSkeletons,
   CityCard,
   ExploreFrame,
+  PlaceCard,
   Status,
 } from '../components/ExploreUI';
 import { messageOf } from '../utils';
@@ -51,6 +52,7 @@ export function ExploreHomePage() {
   const [keyword, setKeyword] = useState('');
   const [city, setCity] = useState('');
   const [kind, setKind] = useState('');
+  const home = useExploreHome(city, 6);
   const [showStickySearch, setShowStickySearch] = useState(false);
   useEffect(() => {
     const updateStickySearch = () => setShowStickySearch(window.scrollY > 260);
@@ -184,20 +186,27 @@ export function ExploreHomePage() {
         </span>
       </section>
       <div className="explore-container">
-        <section className="explore-categories" aria-label="Danh mục địa điểm">
-          {categories.map(({ kind: type, label, icon: Icon, text }) => (
-            <Link to={`/places?type=${type}`} key={type}>
-              <span>
-                <Icon size={24} />
-              </span>
-              <div>
-                <h2>{label}</h2>
-                <p>{text}</p>
-              </div>
-              <ArrowRight size={17} />
-            </Link>
-          ))}
-        </section>
+        {home.isPending ? (
+          <section aria-label="Danh mục địa điểm"><CardSkeletons /></section>
+        ) : home.isError ? (
+          <Status title="Chưa tải được dữ liệu khám phá" description={messageOf(home.error)} retry={() => void home.refetch()} />
+        ) : (
+          <section className="explore-categories" aria-label="Danh mục địa điểm">
+            {home.data.categories.map((category) => {
+              const Icon = categories.find((item) => item.kind === category.kind)?.icon ?? Compass;
+              return (
+                <Link to={category.browsePath} key={category.kind}>
+                  <span><Icon size={24} /></span>
+                  <div>
+                    <h2>{category.label}</h2>
+                    <p>{category.total.toLocaleString('vi-VN')} địa điểm</p>
+                  </div>
+                  <ArrowRight size={17} />
+                </Link>
+              );
+            })}
+          </section>
+        )}
         <section className="explore-section">
           <div className="explore-section-heading">
             <div>
@@ -236,64 +245,48 @@ export function ExploreHomePage() {
             </Status>
           )}
         </section>
-        <section className="explore-section">
-          <div className="explore-section-heading">
-            <div>
-              <p className="explore-eyebrow">Cảm hứng trên từng cung đường</p>
-              <h2>Một Việt Nam, nhiều sắc màu</h2>
-              <p>
-                Từ phố cổ bình yên đến những đường bờ biển và thành phố rực rỡ.
-              </p>
-            </div>
-          </div>
-          <div className="explore-inspiration">
-            {[
-              {
-                photo: travelImages.hoiAn,
-                title: 'Một chiều phố Hội',
-                caption: 'Hội An',
-              },
-              {
-                photo: travelImages.daNang,
-                title: 'Thành phố bên sông',
-                caption: 'Đà Nẵng',
-              },
-              {
-                photo: travelImages.haNoi,
-                title: 'Khoảng xanh giữa lòng phố',
-                caption: 'Hà Nội',
-              },
-            ].map(({ photo, title, caption }) => (
-              <figure key={caption}>
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  loading="lazy"
-                  width="1200"
-                  height="800"
-                />
-                <figcaption>
-                  <span>{caption}</span>
-                  <h3>{title}</h3>
-                </figcaption>
-              </figure>
+        {home.isSuccess && (
+          <>
+            <section className="explore-section">
+              <div className="explore-section-heading">
+                <div>
+                  <p className="explore-eyebrow">Trải nghiệm được cộng đồng yêu thích</p>
+                  <h2>Được đánh giá cao</h2>
+                </div>
+                <Link to={home.data.topRated.browsePath} className="explore-text-link">
+                  Xem tất cả <ArrowRight size={17} />
+                </Link>
+              </div>
+              {home.data.topRated.places.length ? (
+                <div className="explore-grid explore-grid--results">
+                  {home.data.topRated.places.map((place) => <PlaceCard key={`${place.kind}-${place._id}`} place={place} />)}
+                </div>
+              ) : (
+                <Status title="Chưa có địa điểm được đánh giá" description="Các địa điểm sẽ xuất hiện ở đây sau khi có đánh giá từ cộng đồng." />
+              )}
+            </section>
+            {home.data.sections.map((section) => (
+              <section className="explore-section" key={section.kind}>
+                <div className="explore-section-heading">
+                  <div>
+                    <p className="explore-eyebrow">Khám phá theo sở thích</p>
+                    <h2>{section.label}</h2>
+                  </div>
+                  <Link to={section.browsePath} className="explore-text-link">
+                    Xem tất cả <ArrowRight size={17} />
+                  </Link>
+                </div>
+                {section.places.length ? (
+                  <div className="explore-grid explore-grid--results">
+                    {section.places.map((place) => <PlaceCard key={`${place.kind}-${place._id}`} place={place} />)}
+                  </div>
+                ) : (
+                  <p className="explore-muted">Chưa có địa điểm trong danh mục này.</p>
+                )}
+              </section>
             ))}
-          </div>
-          <details className="explore-photo-credits">
-            <summary>Nguồn ảnh</summary>
-            <p>Ảnh minh họa du lịch theo giấy phép CC0.</p>
-            {Object.values(travelImages).map((photo) => (
-              <a
-                key={photo.src}
-                href={photo.source}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {photo.author} · {photo.alt}
-              </a>
-            ))}
-          </details>
-        </section>
+          </>
+        )}
       </div>
       <section className="explore-invite">
         <p className="explore-eyebrow">Một chuyến đi, nhiều trải nghiệm</p>
