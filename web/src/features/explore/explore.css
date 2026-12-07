@@ -642,6 +642,45 @@
   color: #999;
   font-size: 11px;
 }
+.explore-results-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.explore-results-controls > label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #777;
+  font-size: 12px;
+}
+.explore-results-controls select {
+  max-width: 190px;
+  min-height: 38px;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--explore-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--explore-ink);
+}
+.explore-results-controls > span {
+  color: #999;
+  font-size: 11px;
+}
+.explore-detail-actions,
+.explore-location-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.explore-detail-actions .explore-button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+.explore-location-links {
+  margin-top: 12px;
+}
 .explore-place-card {
   min-width: 0;
   border: 1px solid var(--explore-line);
