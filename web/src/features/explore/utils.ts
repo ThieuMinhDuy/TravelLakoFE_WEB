@@ -1,6 +1,6 @@
 import type { PlaceType } from '../../types/place';
 import type { ReviewItemType } from '../../types/review';
-import type { ExploreFilters, ExplorePlace } from './types';
+import type { ExploreFilters, ExplorePlace, ExploreSort } from './types';
 
 export const PLACE_KINDS: PlaceType[] = [
   'attraction',
@@ -89,21 +89,34 @@ const nonNegative = (value: string | null) =>
   Number(value) >= 0
     ? String(Number(value))
     : '';
+const parseSort = (value: string | null, type: ExploreFilters['type']): ExploreSort => {
+  const allowed: ExploreSort[] = ['recommended', 'rating_desc', 'reviews_desc', 'price_asc', 'price_desc'];
+  if (!value || !allowed.includes(value as ExploreSort)) return 'recommended';
+  if (type === 'all' && value.startsWith('price_')) return 'recommended';
+  return value as ExploreSort;
+};
 export function parseFilters(params: URLSearchParams): ExploreFilters {
   const type = params.get('type') ?? 'all';
+  const validType = isPlaceKind(type) ? type : 'all';
   const page = Number(params.get('page'));
+  const rawRating = params.get('minRating');
+  const rating = rawRating !== null && rawRating.trim() !== '' && Number.isFinite(Number(rawRating)) && Number(rawRating) >= 0 && Number(rawRating) <= 5
+    ? String(Number(rawRating))
+    : '';
   return {
-    type: isPlaceKind(type) ? type : 'all',
+    type: validType,
     search: params.get('search')?.trim() ?? '',
     city: params.get('city') ?? '',
     minPrice: nonNegative(params.get('minPrice')),
     maxPrice: nonNegative(params.get('maxPrice')),
-    stars:
-      type === 'hotel' && /^[1-5]$/.test(params.get('stars') ?? '')
-        ? params.get('stars')!
-        : '',
-    cuisineType:
-      type === 'restaurant' ? (params.get('cuisineType')?.trim() ?? '') : '',
+    stars: (type === 'hotel' || type === 'all') && /^[1-5]$/.test(params.get('stars') ?? '')
+      ? params.get('stars')!
+      : '',
+    cuisineType: type === 'restaurant' || type === 'all'
+      ? params.get('cuisineType')?.trim() ?? ''
+      : '',
+    minRating: rating,
+    sort: parseSort(params.get('sort'), validType),
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -113,7 +126,7 @@ export function updateFilters(
 ) {
   const next = new URLSearchParams(params);
   for (const [key, value] of Object.entries(patch)) {
-    if (value === '' || (key === 'type' && value === 'all') || (key === 'page' && value === 1))
+    if (value === '' || (key === 'type' && value === 'all') || (key === 'page' && value === 1) || (key === 'sort' && value === 'recommended'))
       next.delete(key);
     else next.set(key, String(value));
   }
@@ -121,6 +134,8 @@ export function updateFilters(
   if ('type' in patch) {
     next.delete('stars');
     next.delete('cuisineType');
+    if (patch.type === 'all' && (next.get('sort') === 'price_asc' || next.get('sort') === 'price_desc'))
+      next.delete('sort');
   }
   return next;
 }
