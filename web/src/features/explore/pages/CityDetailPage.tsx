@@ -20,8 +20,8 @@ export function CityDetailPage() {
     queryFn: ({ signal }) => exploreApi.city(id, signal),
     enabled: !!id,
   });
-  const filters = parseFilters(new URLSearchParams({ city: id }));
-  const places = usePlaces(filters, query.isSuccess && !!query.data?._id);
+  const filters = parseFilters(new URLSearchParams({ city: id, page: '1' }));
+  const places = usePlaces(filters, query.isSuccess && !!query.data?._id, 6);
   if (query.isPending)
     return (
       <ExploreFrame>
@@ -92,9 +92,9 @@ export function CityDetailPage() {
               description={messageOf(places.error)}
               retry={() => void places.refetch()}
             />
-          ) : places.data.length ? (
+          ) : places.data?.places.length ? (
             <div className="explore-grid">
-              {places.data.slice(0, 6).map((p) => (
+              {places.data.places.map((p) => (
                 <PlaceCard key={`${p.kind}-${p._id}`} place={p} />
               ))}
             </div>
