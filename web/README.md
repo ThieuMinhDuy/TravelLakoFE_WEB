@@ -6,48 +6,16 @@ Dự án Web Frontend của **TripMate** được xây dựng theo **Kiến trú
 
 - **Core Framework**: React 19 + TypeScript (Strict Mode)
 - **Build Tool**: Vite
-- **Routing**: React Router (Lazy Loading cho Admin/Hồ sơ/popup xác thực, Route Guard)
-- **State Management**: Zustand (Global state) + TanStack Query (server state)
+- **Routing**: React Router 7 (lazy load mọi trang, Route Guard, trang 403 / 404)
+- **State Management**: Redux Toolkit (lịch trình chuyến đi) + Zustand (phiên đăng nhập, UI) + TanStack Query (dữ liệu server) + React Context (locale, toast)
 - **Styling**: Tailwind CSS v4
 - **API Client**: Axios (Cấu hình Interceptors tập trung)
+- **Form**: React Hook Form + Zod
 - **Testing**: Vitest + React Testing Library
 
 ## 📁 Cấu trúc thư mục (Feature-based Architecture)
 
-```
-web/
-├── public/                 # Static assets (favicon, icons)
-├── src/
-│   ├── assets/             # Hình ảnh, SVG, fonts dùng chung
-│   ├── components/         # Reusable UI components
-│   │   ├── common/         # Button, Input, Modal, Toast...
-│   │   ├── layout/         # Header, Footer, Sidebar
-│   │   └── compound/       # Compound Components (FilterGroup, Tabs...)
-│   ├── config/             # Biến môi trường, hằng số
-│   ├── features/           # Module hóa theo tính năng nghiệp vụ
-│   │   ├── admin/          # Quản trị (Địa điểm, người dùng, review)
-│   │   ├── auth/           # Đăng nhập, đăng ký, OTP
-│   │   ├── explore/        # Trang chủ, thành phố, địa điểm, review, yêu thích
-│   │   └── profile/        # Hồ sơ, các tab cá nhân và cài đặt
-│   ├── contexts/           # React Context (LocaleContext, ToastContext)
-│   ├── hooks/              # Generic hooks: usePagination, useDebounce, useDocumentTitle...
-│   ├── layouts/            # Layouts (MainLayout, AdminLayout) — màn auth là popup
-│   ├── routes/             # Định tuyến SPA & Protected Route (RBAC)
-│   ├── lib/                # QueryClient, query keys và quy tắc làm mới cache
-│   ├── services/           # Axios client + interceptors, ApiError
-│   ├── store/              # Global state (Zustand)
-│   ├── types/              # TypeScript types / interfaces / DTOs
-│   ├── utils/              # Tiện ích, formatters, type guards
-│   ├── App.tsx             # Root Component
-│   ├── index.css           # Tailwind CSS directives
-│   └── main.tsx            # Entry point
-├── tests/                  # Bộ kiểm thử Vitest + React Testing Library
-├── .env.example
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
+Các feature trong `src/features/`: `AIchat`, `admin`, `auth`, `diary`, `explore`, `profile`, `tripschedule`. Cây thư mục đầy đủ, chức năng từng feature và giải thích lựa chọn kỹ thuật ở [README gốc](../README.md) (mục 1–3).
 
 ## 🛠 Hướng dẫn chạy dự án
 
@@ -78,7 +46,7 @@ npm run build
 
 `npm test` chạy toàn bộ test: thư mục `tests/` và test đặt cạnh feature trong `src/**/__tests__/` (Explore), dùng chung một config và file setup.
 
-Nghiệp vụ riêng đặt trong `features/<tên>/`; API tài nguyên, hook generic và quy ước cache dùng chung đặt trong `services/`, `hooks/`, `lib/`. Giữ import công khai ổn định khi tích hợp, không sao chép service/store để tránh conflict. Trips đã có Redux store, TripSchedule và AI Assistant nhưng chưa gắn vào route; diary còn route placeholder.
+Nghiệp vụ riêng đặt trong `features/<tên>/`; API tài nguyên, hook generic và quy ước cache dùng chung đặt trong `services/`, `hooks/`, `lib/`. Giữ import công khai ổn định khi tích hợp, không sao chép service/store để tránh conflict.
 
 ## Quy ước giao diện
 

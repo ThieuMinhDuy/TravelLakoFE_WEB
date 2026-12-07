@@ -1,78 +1,102 @@
 # TripMate - Web Frontend (SPA)
 
-Chào mừng bạn đến với repository Frontend của dự án **TripMate** (Bài tập lớn môn Lập trình Web nâng cao). Đây là nơi quản lý toàn bộ mã nguồn giao diện người dùng của nền tảng web lập kế hoạch, gợi ý lịch trình và khám phá các địa điểm du lịch tại Việt Nam.
+Repository Frontend của dự án **TripMate** (Bài tập lớn môn Lập trình Web nâng cao): nền tảng web khám phá địa điểm du lịch Việt Nam, lập lịch trình chuyến đi, viết nhật ký sau chuyến đi và nhờ Trợ lý AI gợi ý / tối ưu lịch trình.
+
+Backend là repo riêng (`TravelLakoBE`, Express + MongoDB). Frontend gọi REST API qua biến `VITE_API_URL`.
 
 ---
 
-## 📌 1. Kiến Trúc Ứng Dụng Frontend (Architecture)
+## 📌 1. Kiến Trúc Ứng Dụng Frontend
 
-Ứng dụng Frontend được xây dựng theo mô hình **Single Page Application (SPA)** hoàn chỉnh:
+Dự án theo **Kiến trúc B: SPA + REST API** (backend dùng Express thay cho NestJS):
 
-* **Core Framework:** **React 19** kết hợp **TypeScript (Strict Mode: `strict: true`)**.
-* **Build Tool & Dev Server:** **Vite** (Hot Module Replacement - HMR siêu tốc, tối ưu hóa quá trình build đóng gói).
-* **Định tuyến (Client-side Routing):** **React Router** (Hỗ trợ Lazy Loading, Code-Splitting và Route Guards).
-* **Styling & Design System:** **Tailwind CSS v4** (Tối ưu hóa biến theme `@theme`, Google Fonts *Be Vietnam Pro* & *Plus Jakarta Sans* hiển thị chuẩn 100% Tiếng Việt).
-* **Tầng Kết Nối API:** **Axios** (Được cấu hình tập trung với Request/Response Interceptors, tự động đính kèm Token xác thực và xử lý mã lỗi toàn cục).
+* **Framework:** React 19 + TypeScript (`strict: true`, không dùng `any`).
+* **Build & dev server:** Vite.
+* **Định tuyến:** React Router 7, mọi trang nghiệp vụ được lazy load, có route guard, trang 403 và 404.
+* **Styling:** Tailwind CSS v4 cùng CSS riêng của từng component (thư mục `css/` cạnh component).
+* **Gọi API:** Axios với interceptor tập trung (`services/apiClient.ts`): gắn token, chuẩn hóa lỗi thành `ApiError`, xử lý 401 / 403.
+* **State:** Redux Toolkit, Zustand, TanStack Query và React Context (chi tiết ở mục 2.3).
+* **Form:** React Hook Form + Zod (validate phía client).
+* **Thư viện khác:** `@hello-pangea/dnd` (kéo thả lịch trình), `react-leaflet` (bản đồ), `framer-motion` (hiệu ứng popup xác thực), `sonner` (toast), `@react-oauth/google` (đăng nhập Google).
 
----
+### Chức năng đã làm
 
-## 🎯 2. Các Mô Hình & Yêu Cầu Kỹ Thuật Bắt Buộc (Frontend)
-
-Mục này liệt kê các tiêu chuẩn kỹ thuật **dự án phải đạt** theo đề cương đánh giá của môn học. Trạng thái triển khai hiện tại:
-
-| Hạng mục | Trạng thái |
+| Feature | Nội dung |
 |---|---|
-| Feature-based (`auth`, `admin`, `profile`) | ✅ Đã có. `places`, `trips`, `diary` chưa triển khai |
-| Zustand `useAuthStore`, `useUIStore` | ✅ Đã có. `useTripStore`, `useFilterStore` chưa có |
-| React Context | ✅ `LocaleContext` (định dạng hiển thị số / tiền / ngày, lưu lựa chọn), `ToastContext` (`useToast()`), Context nội bộ của `Tabs`. Không làm dark mode nên không có `ThemeContext` |
-| Compound Components | ✅ `Tabs` (`Tabs.List` / `Tabs.Tab` / `Tabs.Panel`). `FilterGroup` làm cùng feature `places` |
-| Generic hooks | ✅ `usePagination<T>`, `useDebounce<T>`, `useUrlFilters<T>` (bộ lọc admin lưu trên URL), `useCooldown`, `useDocumentTitle`, `useMediaQuery`, `useBodyScrollLock`, `useFocusTrap` |
-| RBAC + `ProtectedRoute` | ✅ Đã có, kèm trang 403 riêng. Ma trận chi tiết ở mục 5 |
-| Xử lý lỗi | ✅ `ErrorBoundary` cấp app và cấp layout, tự tải lại khi lỗi tải chunk |
-| Responsive | ✅ Menu mobile (drawer) cho trang chính và trang Admin |
-| Lazy Loading | ✅ Admin, Hồ sơ, popup xác thực |
-| Kiểm thử Vitest + RTL | ✅ 137 test (unit, tương tác người dùng, bất đồng bộ có mock API), gồm cả test của trips và explore. Coverage thư mục logic: 67% dòng, 84% nhánh, 63% hàm; ngưỡng tối thiểu 50% được kiểm tra tự động khi chạy `npm run test:coverage` |
+| `explore` | Trang chủ, danh sách thành phố / địa điểm (tìm kiếm có debounce, bộ lọc lưu trên URL, phân trang), chi tiết thành phố, chi tiết địa điểm (ảnh, bản đồ, đánh giá), danh sách yêu thích |
+| `auth` | Đăng ký, xác thực OTP qua email, đăng nhập (mật khẩu / Google), quên và đặt lại mật khẩu. Tất cả hiển thị dạng popup đè lên trang đang xem |
+| `tripschedule` | Danh sách chuyến đi, tạo / sửa chuyến đi, lịch trình theo ngày với kéo thả địa điểm (optimistic update + hoàn tác khi API lỗi), thêm địa điểm, check-in, tính ngân sách (tiền khách sạn theo số đêm) |
+| `diary` | Danh sách chuyến đã đi, viết / sửa / xóa nhật ký cho từng chuyến |
+| `AIchat` | Nút Trợ lý AI nổi trên mọi trang: chat, lưu lịch trình AI gợi ý thành chuyến đi, tối ưu một chuyến đi có sẵn |
+| `profile` | Hồ sơ cá nhân, ảnh đại diện, đổi mật khẩu, các tab Chuyến đi / Yêu thích / Đánh giá / Kỷ niệm / Cài đặt |
+| `admin` | Dashboard thống kê, quản lý người dùng (khóa, cấp quyền, xóa), thành phố, địa điểm, đánh giá, import địa điểm từ OpenStreetMap |
 
-Chi tiết từng yêu cầu:
+Chưa làm: trang **Cẩm nang du lịch** (`/blog`) hiện chỉ là trang giữ chỗ.
 
-### 2.1. Mô hình Tổ chức Thư mục: Feature-based Architecture
-Thay vì gom nhóm mã nguồn chung chung theo loại file, dự án tổ chức theo **từng phân hệ nghiệp vụ độc lập (Feature)** nhằm đảm bảo tính module hóa cao, dễ mở rộng và độc lập:
-* `src/features/auth`: Giao diện và logic Đăng ký, Đăng nhập, Xác thực OTP.
-* `src/features/places`: Tìm kiếm, bộ lọc đa năng, danh sách địa điểm, chi tiết địa điểm & đánh giá.
-* `src/features/trips`: Lập kế hoạch chuyến đi, giao diện kéo thả timeline lịch trình theo ngày.
-* `src/features/diary`: Viết nhật ký hành trình sau chuyến đi, tải ảnh kỷ niệm.
-* `src/features/admin`: Quản lý danh mục địa điểm, kiểm duyệt người dùng, dashboard số liệu thống kê.
+---
 
-### 2.2. Mô hình Thiết kế React (Design Patterns)
-* **Compound Component Pattern:** Áp dụng cho các cụm giao diện phức tạp có chia sẻ trạng thái nội bộ như `<FilterGroup>` (bao gồm `<FilterGroup.Category>`, `<FilterGroup.PriceRange>`), `<Modal>` và hệ thống `<Tabs>`.
-* **Generic Custom Hooks:** Dự án triển khai các custom hook tái sử dụng cao với TypeScript Generics:
-  * `usePagination<T>`: Quản lý logic phân trang dữ liệu linh hoạt cho mọi danh sách.
-  * `useDebounce<T>`: Trì hoãn xử lý tìm kiếm theo từ khóa để tối ưu hiệu năng gọi API.
-  * `useDocumentTitle`: Cập nhật tiêu đề trang động cho từng route (tối ưu trải nghiệm và SEO cho SPA).
+## 🎯 2. Đáp Ứng Yêu Cầu Kỹ Thuật
 
-### 2.3. Mô hình Quản lý Trạng thái (State Management)
-* **Global State (Zustand):** Sử dụng Zustand cho trạng thái toàn cục thường xuyên thay đổi (phiên đăng nhập người dùng `useAuthStore`, kế hoạch chuyến đi đang thao tác `useTripStore`, bộ lọc tìm kiếm `useFilterStore`).
-* **UI/Local State (React Context):** Dùng Context API cho các trạng thái ít biến động toàn ứng dụng: định dạng hiển thị số / tiền / ngày (`LocaleContext`, lưu lựa chọn của người dùng) và thông báo hệ thống (`ToastContext`). Dự án không làm dark mode nên không có `ThemeContext`.
+| Hạng mục | Cách làm trong dự án |
+|---|---|
+| TypeScript | `strict: true`; generic tự viết (`usePagination<T>`, `DataTable<T>`, `useUrlFilters<T>`...); utility type `Partial`, `Pick`, `Omit`, `Record`...; type guard (`isApiError`, `isPlaceKind`, `isProfileTab`...); kiểu dữ liệu API khai báo một lần trong `src/types` và dùng chung cho service, store, component |
+| Thư mục theo feature | `src/features/<tên>` (xem mục 3) |
+| Custom hook generic | `useDebounce<T>`, `usePagination<T>`, `useUrlFilters<T>`, `useTripUIContext<T>(selector)`, `useAIChatContext<T>(selector)` |
+| Pattern React | Compound Component (`Tabs`, `TripSchedule`), HOC (`withSkeleton`), Render Props (`DataTable` nhận `column.render`) |
+| State | Redux Toolkit cho lịch trình chuyến đi; Zustand cho phiên đăng nhập và UI; TanStack Query cho dữ liệu server; Context cho locale, toast |
+| Hiệu năng | Lazy load mọi trang và popup xác thực; `memo` / `useMemo` / `useCallback` ở lịch trình kéo thả và Trợ lý AI; `createSelector` cho selector tính ngân sách; danh sách dài dùng phân trang |
+| Kiểm thử | Vitest + React Testing Library: **158 test / 24 file**, coverage thư mục logic **73% dòng, 82% nhánh, 67% hàm** (ngưỡng 50% kiểm tra tự động) |
+| RBAC | 3 vai trò Khách / Thành viên / Admin, `ProtectedRoute` + trang 403, backend kiểm tra lại (mục 5) |
+| Render (kiến trúc B) | Lazy route, `ErrorBoundary` cấp app và layout (tự tải lại khi lỗi tải chunk), trang 404 / 403, tiêu đề tab riêng cho từng trang |
+| Responsive | Menu dạng drawer trên điện thoại cho cả trang chính và khu Admin |
 
-### 2.4. Phân Quyền Phía Client: RBAC (Role-Based Access Control)
-* Hệ thống phân định rõ ràng 3 vai trò phía giao diện:
-  1. **Khách (Guest):** Xem danh sách điểm đến, bài viết cẩm nang, tìm kiếm và xem chi tiết.
-  2. **Thành viên (Member/User):** Lưu địa điểm yêu thích, tạo và quản lý lịch trình cá nhân, viết đánh giá, viết nhật ký.
-  3. **Quản trị viên (Admin):** Toàn quyền truy cập phân hệ quản trị, quản lý dữ liệu địa điểm, người dùng, xem thống kê.
-* **Bảo vệ Route (Route Guard):** Sử dụng component `ProtectedRoute` kết hợp React Router và Zustand store để chặn truy cập trái phép, tự động chuyển hướng người dùng chưa đăng nhập về trang `/login` hoặc hiển thị trang từ chối quyền truy cập (403).
+### 2.1. Tổ chức thư mục theo feature
 
-### 2.5. Tối Ưu Hiệu Năng (Performance)
-* **Code-Splitting & Lazy Loading:** Các trang nghiệp vụ được tách gói và tải lười thông qua `React.lazy()` và `<Suspense>` (hiện áp dụng cho phân hệ Admin, trang Hồ sơ và popup xác thực; các trang mới phải tuân theo).
-* **Tối ưu Re-render:** Sử dụng có chọn lọc `React.memo`, `useMemo`, `useCallback` ở các component tính toán ngân sách và bảng Timeline lịch trình.
-* **Virtualization:** Tích hợp kỹ thuật ảo hóa danh sách (`@tanstack/react-virtual`) hoặc phân trang cho danh mục điểm đến có số lượng bản ghi lớn ($\ge 200$ mục).
+Mỗi feature trong `src/features/` tự chứa `pages/`, `components/`, `hooks/`, `services/`, `utils/` của riêng nó. Thứ dùng chung nhiều feature (component UI, hook generic, API tài nguyên, store, kiểu dữ liệu) đặt ở các thư mục cấp `src/`.
 
-### 2.6. Kiểm Thử Tự Động (Automated Testing)
-* Sử dụng **Vitest** kết hợp **React Testing Library** và `jsdom`.
-* Bộ test bao gồm tối thiểu **15 test cases**:
-  * Unit test cho các hàm tiện ích, formatters, type guards và Zustand stores.
-  * Integration test tương tác người dùng trên form đăng nhập, bộ lọc tìm kiếm bằng `@testing-library/user-event`.
-  * Async test tích hợp mock API axios.
-  * Độ phủ code (coverage) đạt tối thiểu **$\ge 50\%$** ở các thư mục logic nghiệp vụ chính.
+### 2.2. Pattern React
+
+* **Compound Component:**
+  * `Tabs` (`Tabs.List` / `Tabs.Tab` / `Tabs.Panel`), dùng ở trang Hồ sơ, Chuyến đi, Nhật ký.
+  * `TripSchedule` (`TripSchedule.Header` / `.Budget` / `.DayTabs` / `.Day` / `.Place`) cho màn lịch trình.
+  
+  Lý do chọn: các phần con cần chung một state (tab đang chọn, ngày đang xem, xử lý kéo thả) nhưng trang dùng lại phải tự sắp xếp bố cục. Compound Component chia state qua Context, không phải truyền props qua nhiều tầng.
+* **HOC:** `withSkeleton` (`features/explore/components/PlaceGrid.tsx`) bọc lưới địa điểm, tự hiện skeleton khi đang tải.
+* **Render Props:** `DataTable<T>` nhận `columns[].render(item)` để mỗi trang Admin tự quyết cách hiển thị ô dữ liệu, còn tìm kiếm và phân trang dùng chung.
+
+### 2.3. Quản lý state
+
+| Loại state | Giải pháp | Vị trí | Lý do |
+|---|---|---|---|
+| Lịch trình đang chỉnh sửa | **Redux Toolkit** (`createSlice`, `createAsyncThunk`, `createSelector`) | `store/tripSlice.ts`, `store/tripSelectors.ts` | Kéo thả cần cập nhật giao diện ngay, lưu snapshot và hoàn tác khi API lỗi (`saveDndSnapshot` / `rollbackDnd`); reducer thuần dễ test; DevTools xem lại từng bước |
+| Phiên đăng nhập | **Zustand** + `persist` | `store/useAuthStore.ts` | State nhỏ, đọc ở nhiều nơi, cần lưu qua lần tải lại (chọn localStorage hoặc sessionStorage theo "Ghi nhớ đăng nhập") |
+| UI toàn cục | **Zustand** | `store/useUIStore.ts` (sidebar Admin), `store/tripUIStore.ts`, `store/aiChatStore.ts` | Ít boilerplate, component chỉ re-render khi phần state nó chọn thay đổi |
+| Dữ liệu từ server | **TanStack Query** | `lib/queryClient.ts`, `lib/queryKeys.ts`, hook trong từng feature | Cache, tự làm mới, trạng thái loading / error cho danh sách thành phố, địa điểm, đánh giá, Admin |
+| Ít thay đổi | **React Context** | `contexts/locale` (định dạng số / tiền / ngày), `contexts/toast` | Đổi rất hiếm, không cần thư viện store |
+
+Dự án không làm dark mode nên không có `ThemeContext`.
+
+### 2.4. Phân quyền phía client
+
+* Ba vai trò: **Khách** (xem, tìm kiếm), **Thành viên** (yêu thích, chuyến đi, nhật ký, đánh giá, Trợ lý AI), **Admin** (thêm khu `/admin`).
+* `ProtectedRoute` chặn route: chưa đăng nhập thì mở popup đăng nhập kèm `?redirect=` để quay lại; không phải Admin thì hiện trang 403 và giữ nguyên URL.
+* Ma trận đầy đủ và các lớp bảo vệ ở mục 5.
+
+### 2.5. Hiệu năng
+
+* **Code-splitting:** mọi trang dùng `React.lazy` + `Suspense` (`routes/AppRoutes.tsx`, `features/explore/ExplorePage.tsx`). Popup xác thực là chunk riêng, được tải sẵn khi trình duyệt rảnh. Bản đồ Leaflet ở trang chi tiết địa điểm cũng lazy load.
+* **Giảm re-render:** các phần của `TripSchedule` bọc `memo`; `TripSchedule.Place` có hàm so sánh riêng nên kéo một thẻ không vẽ lại các thẻ khác. Context value của lịch trình bọc `useMemo`. `selectBudgetSummary` dùng `createSelector`.
+* **Danh sách dài:** dùng phân trang. Backend trả toàn bộ danh sách nên FE tự chia trang bằng `usePagination<T>` (Admin) và `paginate<T>` (Explore). Dự án không dùng virtualization.
+
+### 2.6. Kiểm thử
+
+* Vitest + React Testing Library + `@testing-library/user-event`, môi trường `jsdom`.
+* Test nằm ở `web/tests/` (theo feature) và `web/src/features/explore/__tests__/`.
+* Gồm:
+  * unit test hàm, reducer, selector (`tripSlice`, `tripSelectors`, `validators`, `diaryHelpers`, logic Admin / Profile);
+  * test component có tương tác (form đăng nhập / đăng ký, OTP, lịch trình, Trợ lý AI);
+  * test bất đồng bộ mock API (`apiClient`, `useTripDiary`, trang Admin import);
+  * test `ProtectedRoute`.
 
 ---
 
@@ -80,39 +104,46 @@ Thay vì gom nhóm mã nguồn chung chung theo loại file, dự án tổ chứ
 
 ```
 web/
-├── public/                 # Favicon và SVG icons của ứng dụng
+├── public/                 # Favicon
+├── scripts/coverage.mjs    # Chạy test coverage
 ├── src/
-│   ├── assets/             # Tài nguyên hình ảnh, banners, logo
-│   ├── components/         # Components giao diện dùng chung
-│   │   ├── common/         # Button, Input, Modal, Table, Toast...
-│   │   ├── compound/       # Compound Components (FilterGroup, Tabs...)
-│   │   └── layout/         # Header, Footer, Sidebar
-│   ├── config/             # Biến môi trường, hằng số (upload ảnh...)
-│   ├── features/           # Cấu trúc thư mục theo tính năng (Feature-based)
+│   ├── assets/             # Ảnh, logo
+│   ├── components/         # Component dùng chung
+│   │   ├── cards/          # CityCard, PlaceCard, TripCard, skeleton
+│   │   ├── common/         # Button, Input, Modal, Drawer, Pagination, ErrorBoundary...
+│   │   ├── compound/       # Tabs, DataTable, ConfirmDialog, ImageUploader...
+│   │   ├── glass/          # Hiệu ứng Liquid Glass của khu Admin
+│   │   ├── layout/         # MainHeader, MainFooter, AdminHeader, AdminSidebar
+│   │   └── map/            # MapPicker (chọn tọa độ)
+│   ├── config/             # Biến môi trường, hằng số upload, tùy chọn hồ sơ
+│   ├── contexts/           # LocaleContext, ToastContext
+│   ├── features/
+│   │   ├── AIchat/         # Trợ lý AI
 │   │   ├── admin/          # Phân hệ quản trị
-│   │   ├── auth/           # Xác thực, OTP
-│   │   ├── diary/          # Nhật ký hành trình
-│   │   ├── places/         # Danh mục địa điểm, review
-│   │   └── trips/          # Kế hoạch & timeline chuyến đi
-│   ├── contexts/           # React Context (LocaleContext, ToastContext)
-│   ├── hooks/              # Custom Generic Hooks (useDebounce, usePagination, useDocumentTitle...)
-│   ├── layouts/            # Khung bố cục (MainLayout, AdminLayout) — màn auth là popup
-│   ├── routes/             # Định tuyến React Router & ProtectedRoute
-│   ├── lib/                # Khởi tạo thư viện dùng chung (QueryClient)
-│   ├── services/           # Axios client + interceptors, ApiError, upload
-│   ├── store/              # Zustand Global State
-│   ├── types/              # Kiểu dữ liệu TypeScript & DTOs
-│   ├── utils/              # Tiện ích, formatters, type guards
-│   ├── App.tsx             # Component gốc
-│   ├── index.css           # Cấu hình Tailwind CSS v4 & Color variables
-│   └── main.tsx            # Entry point của ứng dụng React
-├── tests/                  # Bộ kiểm thử Vitest + React Testing Library
-├── .env.example            # File mẫu cấu hình URL kết nối API
-├── .gitignore              # Cấu hình bỏ qua tệp của Git
-├── index.html              # File HTML chính (Mount root div, nạp Google Fonts)
-├── package.json            # Danh sách thư viện & scripts
-├── tsconfig.json           # Cấu hình TypeScript (strict: true)
-└── vite.config.ts          # Cấu hình build Vite & Tailwind v4
+│   │   ├── auth/           # Đăng ký, đăng nhập, OTP, quên mật khẩu
+│   │   ├── diary/          # Nhật ký chuyến đi
+│   │   ├── explore/        # Trang chủ, thành phố, địa điểm, đánh giá, yêu thích
+│   │   ├── profile/        # Hồ sơ cá nhân
+│   │   └── tripschedule/   # Chuyến đi và lịch trình kéo thả
+│   ├── hooks/              # useDebounce, usePagination, useDocumentTitle, useMediaQuery...
+│   ├── layouts/            # MainLayout, AdminLayout
+│   ├── lib/                # QueryClient, query keys, quy tắc làm mới cache
+│   ├── pages/              # NotFoundPage (404), ForbiddenPage (403)
+│   ├── routes/             # AppRoutes, ProtectedRoute, GuestRedirect
+│   ├── services/           # apiClient (Axios), ApiError, service theo tài nguyên
+│   ├── store/              # Redux (tripSlice) và Zustand store
+│   ├── types/              # Kiểu dữ liệu / DTO dùng chung
+│   ├── utils/              # Formatters, validators, type guards
+│   ├── App.tsx             # Gắn các Provider
+│   ├── index.css           # Tailwind v4 và biến màu
+│   └── main.tsx            # Entry point
+├── tests/                  # Test Vitest + RTL
+├── .env.example            # Mẫu biến môi trường
+├── index.html
+├── package.json
+├── tsconfig.json           # strict: true
+├── vite.config.ts
+└── vitest.config.ts        # Cấu hình test và ngưỡng coverage
 ```
 
 ---
@@ -161,7 +192,7 @@ web/
 
 6. **Chạy kiểm thử tự động (Testing):**
    ```bash
-   # Chạy toàn bộ test cases (thư mục web/tests/):
+   # Chạy toàn bộ test (web/tests/ và src/**/__tests__/):
    npm run test
 
    # Chạy test và xuất báo cáo độ phủ (Coverage):
@@ -193,6 +224,7 @@ Bản triển khai trên Render dùng mật khẩu riêng, nhóm gửi kèm khi 
 | Đăng ký, đăng nhập, quên mật khẩu | ✅ | | |
 | Hồ sơ cá nhân, đổi mật khẩu, ảnh đại diện | | ✅ | ✅ |
 | Yêu thích, chuyến đi, nhật ký, viết / xóa đánh giá **của mình** | | ✅ | ✅ |
+| Trợ lý AI (chat, lưu lịch trình gợi ý, tối ưu chuyến đi) | | ✅ | ✅ |
 | Trang quản trị `/admin` (thống kê, người dùng, thành phố, địa điểm, đánh giá, import) | | | ✅ |
 | Khóa / cấp quyền / xóa tài khoản người khác | | | ✅ (không áp dụng cho chính mình) |
 
