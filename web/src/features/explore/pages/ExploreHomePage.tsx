@@ -55,7 +55,14 @@ export function ExploreHomePage() {
   const home = useExploreHome(city, 6);
   const [showStickySearch, setShowStickySearch] = useState(false);
   useEffect(() => {
-    const updateStickySearch = () => setShowStickySearch(window.scrollY > 260);
+    let visible = false;
+    const updateStickySearch = () => {
+      const next = window.scrollY > 260;
+      if (next !== visible) {
+        visible = next;
+        setShowStickySearch(next);
+      }
+    };
     updateStickySearch();
     window.addEventListener('scroll', updateStickySearch, { passive: true });
     return () => window.removeEventListener('scroll', updateStickySearch);
