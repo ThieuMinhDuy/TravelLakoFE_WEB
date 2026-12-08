@@ -187,7 +187,9 @@ export function ExploreHomePage() {
       </section>
       <div className="explore-container">
         {home.isPending ? (
-          <section aria-label="Danh mục địa điểm"><CardSkeletons /></section>
+          <section className="explore-categories explore-categories--loading" aria-label="Đang tải danh mục" role="status">
+            {categories.map((category) => <div key={category.kind} aria-hidden="true"><span /><span /></div>)}
+          </section>
         ) : home.isError ? (
           <Status title="Chưa tải được dữ liệu khám phá" description={messageOf(home.error)} retry={() => void home.refetch()} />
         ) : (
@@ -218,7 +220,7 @@ export function ExploreHomePage() {
             </Link>
           </div>
           {cities.isPending ? (
-            <CardSkeletons />
+            <CardSkeletons kind="city" count={4} layout="four" />
           ) : cities.isError ? (
             <Status
               title="Chưa tải được thành phố"

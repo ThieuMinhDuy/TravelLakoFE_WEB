@@ -59,7 +59,7 @@ export function CitiesPage() {
           </Link>
         </div>
         {query.isPending || input !== keyword ? (
-          <CardSkeletons />
+          <CardSkeletons kind="city" count={query.data?.length ? Math.min(12, query.data.length) : 6} />
         ) : query.isError ? (
           <Status
             title="Chưa tải được thành phố"

@@ -243,16 +243,4 @@ export function Pagination({
     </nav>
   );
 }
-export function CardSkeletons() {
-  return (
-    <div className="explore-grid" role="status" aria-label="Đang tải dữ liệu">
-      {Array.from({ length: 6 }, (_, i) => (
-        <div className="explore-card-skeleton" key={i}>
-          <div />
-          <span />
-          <span />
-        </div>
-      ))}
-    </div>
-  );
-}
+export { CardSkeletons } from './CardSkeletons';
