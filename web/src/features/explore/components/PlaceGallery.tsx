@@ -81,7 +81,7 @@ export function PlaceGallery({
               aria-pressed={active === i}
               onClick={() => setActive(i)}
             >
-              <Photo src={src} alt={`${name} - ảnh ${i + 1}`} />
+              <Photo src={src} alt={`${name} - ảnh ${i + 1}`} card />
             </button>
           ))}
         </div>

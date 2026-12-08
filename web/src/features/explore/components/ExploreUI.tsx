@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -13,6 +13,7 @@ import type { ExplorePlace } from '../types';
 import { env } from '../../../config/env';
 import { KIND_LABELS, priceLabel, priceUnit } from '../utils';
 import { FavoriteButton } from './FavoriteButton';
+import { cardImageUrl } from '../utils/cardImage';
 import '../explore.css';
 
 export function ExploreFrame({ children }: { children: ReactNode }) {
@@ -77,18 +78,21 @@ export function Photo({
   alt,
   className = '',
   eager = false,
+  card = false,
 }: {
   src?: string;
   alt: string;
   className?: string;
   eager?: boolean;
+  card?: boolean;
 }) {
   const [failed, setFailed] = useState<string>();
   let url: string | undefined;
   if (src) {
     try {
       const resolved = new URL(src, env.API_BASE_URL.replace(/\/api\/?$/, '/'));
-      if (['http:', 'https:'].includes(resolved.protocol)) url = resolved.href;
+      if (['http:', 'https:'].includes(resolved.protocol))
+        url = card ? cardImageUrl(resolved.href) : resolved.href;
     } catch {
       /* An invalid image becomes a neutral placeholder. */
     }
@@ -113,13 +117,13 @@ export function Photo({
     </span>
   );
 }
-export function CityCard({ city }: { city: City }) {
+export const CityCard = memo(function CityCard({ city }: { city: City }) {
   return (
     <Link
       className="explore-city-card"
       to={`/cities/${encodeURIComponent(city._id)}`}
     >
-      <Photo src={city.image} alt={city.name} />
+      <Photo src={city.image} alt={city.name} card />
       <div>
         <span className="explore-eyebrow">Khám phá Việt Nam</span>
         <h3>{city.name}</h3>
@@ -133,8 +137,8 @@ export function CityCard({ city }: { city: City }) {
       </div>
     </Link>
   );
-}
-export function PlaceCard({ place }: { place: ExplorePlace }) {
+});
+export const PlaceCard = memo(function PlaceCard({ place }: { place: ExplorePlace }) {
   return (
     <article className="explore-place-card">
       <div className="explore-place-media">
@@ -142,7 +146,7 @@ export function PlaceCard({ place }: { place: ExplorePlace }) {
           to={`/places/${place.kind}/${encodeURIComponent(place._id)}`}
           aria-label={`Xem ${place.name}`}
         >
-          <Photo src={place.images?.[0]} alt={place.name} />
+          <Photo src={place.images?.[0]} alt={place.name} card />
         </Link>
         <span className="explore-kind-badge">{KIND_LABELS[place.kind]}</span>
         <FavoriteButton kind={place.kind} itemId={place._id} />
@@ -178,7 +182,7 @@ export function PlaceCard({ place }: { place: ExplorePlace }) {
       </div>
     </article>
   );
-}
+});
 export function Rating({ value, count }: { value?: number; count?: number }) {
   return (
     <span className="explore-rating">
